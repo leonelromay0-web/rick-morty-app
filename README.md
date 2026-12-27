@@ -35,7 +35,7 @@ vercel.json       Reescritura de rutas para SPA en Vercel
 
 ## Despliegue actual
 - Repositorio: https://github.com/leonelromay0-web/rick-morty-app
-- URL publicada: https://rick-morty-manager-leonel.surge.sh
+- URL publicada: https://rick-morty-manager.surge.sh
 
 ## Desplegar en Vercel
 1. `pnpm build` sin errores.
