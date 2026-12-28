@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { getUsers } from '../services/storage'
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -11,6 +12,8 @@ export default function Login() {
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState({})
   const [formError, setFormError] = useState('')
+  // Los usuarios se guardan en el navegador donde se registraron (según el PDF).
+  const noSavedUsers = getUsers().length === 0
 
   function handleSubmit(event) {
     event.preventDefault()
@@ -42,6 +45,14 @@ export default function Login() {
         <p className="subtitle">Entra para gestionar tus personajes.</p>
 
         {formError && <p className="form-error" role="alert">{formError}</p>}
+
+        {noSavedUsers && (
+          <p className="auth-hint">
+            Todavía no hay ninguna cuenta guardada en este navegador. Los usuarios se guardan
+            únicamente en el navegador donde se registraron (no hay servidor). Si ya te registraste
+            en otro navegador o en modo incógnito, <Link to="/register">crea tu cuenta aquí</Link>.
+          </p>
+        )}
 
         <div className="field">
           <label htmlFor="login-email">Correo</label>
