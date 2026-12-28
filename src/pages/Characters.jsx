@@ -101,6 +101,19 @@ export default function Characters() {
     loadFromApi(1)
   }
 
+  // Cerrar el modal con Escape estando abierto.
+  useEffect(() => {
+    if (!showForm && !confirmDelete) return
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        closeForm()
+        setConfirmDelete(null)
+      }
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [showForm, confirmDelete])
+
   const visibleCharacters = characters.filter((c) => {
     const matchesSearch = c.name.toLowerCase().includes(search.trim().toLowerCase())
     const matchesStatus = statusFilter === 'all' || c.status === statusFilter
@@ -137,23 +150,49 @@ export default function Characters() {
       )}
 
       {showForm && (
-        <CharacterForm
-          initialCharacter={editing}
-          onSubmit={handleSave}
-          onCancel={closeForm}
-        />
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeForm()
+          }}
+        >
+          <div
+            className="modal-panel"
+            role="dialog"
+            aria-modal="true"
+            aria-label={editing ? 'Editar personaje' : 'Nuevo personaje'}
+          >
+            <CharacterForm
+              initialCharacter={editing}
+              onSubmit={handleSave}
+              onCancel={closeForm}
+            />
+          </div>
+        </div>
       )}
 
       {confirmDelete && (
-        <div className="confirm-box card" role="alertdialog" aria-label="Confirmar eliminación">
-          <p>¿Seguro que quieres eliminar a <strong>{confirmDelete.name}</strong>?</p>
-          <div className="form-actions">
-            <button type="button" className="btn btn-danger" onClick={handleDeleteConfirmed}>
-              Sí, eliminar
-            </button>
-            <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(null)}>
-              Cancelar
-            </button>
+        <div
+          className="modal-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setConfirmDelete(null)
+          }}
+        >
+          <div
+            className="modal-panel modal-panel--confirm card"
+            role="alertdialog"
+            aria-modal="true"
+            aria-label="Confirmar eliminación"
+          >
+            <p>¿Seguro que quieres eliminar a <strong>{confirmDelete.name}</strong>?</p>
+            <div className="form-actions">
+              <button type="button" className="btn btn-danger" onClick={handleDeleteConfirmed}>
+                Sí, eliminar
+              </button>
+              <button type="button" className="btn btn-ghost" onClick={() => setConfirmDelete(null)}>
+                Cancelar
+              </button>
+            </div>
           </div>
         </div>
       )}
